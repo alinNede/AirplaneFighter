@@ -6,3 +6,7 @@
 #canvas1 {
     background: lightblue;
 }
+
+img {
+    display: none;
+}
