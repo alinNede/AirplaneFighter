@@ -16,5 +16,5 @@ window.addEventListener("load", function() {
         window.requestAnimationFrame(animate);
     }
 
-    // animate();
+    animate();
 });

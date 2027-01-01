@@ -63,15 +63,30 @@ export class Defender extends Effect {
         const startY = canvasHeight - image.height;
         // starting point of drawing the image -- top left
         super(image, canvasWidth, canvasHeight, startX, startY);
-        this.vx = 5;
-        this.vy = 5;
+        this.isExploding = false;
+        this.vx = 0;
+        this.vy = 0;
+
 
         this.keys = {
             left: false,
             right: false
         }
         window.addEventListener("keydown", e => {
-            console.log(e);
+            if (e.key === "ArrowLeft") {
+                this.keys.left = true;
+            }
+            if (e.key === "ArrowRight") {
+                this.keys.right = true;
+            }
+        });
+        window.addEventListener("keyup", e => {
+            if (e.key === "ArrowLeft") {
+                this.keys.left = false;
+            }
+            if (e.key === "ArrowRight") {
+                this.keys.right = false;
+            }
         });
     }
 
@@ -84,6 +99,22 @@ export class Defender extends Effect {
     }
 
     update() {
-        super.update();
+        if (!this.isExploding) {
+            if (this.keys.left && this.vx > -6) {
+                --this.vx;         
+                // gain 1 movement per frame
+            }
+            if (!this.key.left && this.vx < 0) {
+                this.vx = 0; 
+            }
+            if (this.keys.right && this.vx < 6) {
+                ++this.vx;
+            }
+            if (!this.keys.right && this.vx > 0) {
+                this.vx = 0;
+            }
+            super.update(this.vx, this.vy);
+        }
+
     }
 }
