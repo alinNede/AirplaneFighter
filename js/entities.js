@@ -7,8 +7,8 @@ class Particle {
         this.y = this.effect.startY + offSetY;
         this.color = color;
         this.size = this.effect.gap;
-        this.vx = 0;
-        this.vy = -0.1;
+        this.accelerationX = 0;
+        this.accelerationY = 0;
         this.ease = 0.2;
         this.friction = 0.70;
         this.dx = 0;
@@ -22,9 +22,12 @@ class Particle {
         context.fillRect(this.x, this.y, this.size, this.size);
     }
     
-    update() {
-        this.x += this.vx;
-        this.y += this.vy; 
+    update(accelerationX, accelerationY) {
+        this.accelerationX = accelerationX;
+        this.accelerationY = accelerationY;
+
+        this.x += accelerationX;
+        this.y += accelerationY; 
     }
 }
 
@@ -52,8 +55,8 @@ class Effect {
         this.particlesArray.forEach(particle => particle.draw(context));
     }
     
-    update() {
-        this.particlesArray.forEach(particle => particle.update());
+    update(accelerationX, accelerationY) {
+        this.particlesArray.forEach(particle => particle.update(accelerationX, accelerationY));
     }
 }
 
@@ -64,13 +67,14 @@ export class Defender extends Effect {
         // starting point of drawing the image -- top left
         super(image, canvasWidth, canvasHeight, startX, startY);
         this.isExploding = false;
-        this.vx = 0;
-        this.vy = 0;
-
+        this.accelerationX = 0;
+        this.accelerationY = 0;
 
         this.keys = {
             left: false,
-            right: false
+            right: false,
+            up: false,
+            down: false
         }
         window.addEventListener("keydown", e => {
             if (e.key === "ArrowLeft") {
@@ -79,6 +83,12 @@ export class Defender extends Effect {
             if (e.key === "ArrowRight") {
                 this.keys.right = true;
             }
+            if (e.key === "ArrowUp") {
+                this.keys.up = true;
+            }
+            if (e.key === "ArrowDown") {
+                this.keys.down = true;
+            }
         });
         window.addEventListener("keyup", e => {
             if (e.key === "ArrowLeft") {
@@ -86,6 +96,12 @@ export class Defender extends Effect {
             }
             if (e.key === "ArrowRight") {
                 this.keys.right = false;
+            }
+            if (e.key === "ArrowUp") {
+                this.keys.up = false;
+            }
+            if (e.key === "ArrowDown") {
+                this.keys.down = false;
             }
         });
     }
@@ -100,21 +116,32 @@ export class Defender extends Effect {
 
     update() {
         if (!this.isExploding) {
-            if (this.keys.left && this.vx > -6) {
-                --this.vx;         
-                // gain 1 movement per frame
+            if (this.keys.left && this.accelerationX > -6) {
+                --this.accelerationX;         
             }
-            if (!this.key.left && this.vx < 0) {
-                this.vx = 0; 
+            if (!this.keys.left && this.accelerationX < 0) {
+                this.accelerationX = 0; 
             }
-            if (this.keys.right && this.vx < 6) {
-                ++this.vx;
+            if (this.keys.right && this.accelerationX < 6) {
+                ++this.accelerationX;
             }
-            if (!this.keys.right && this.vx > 0) {
-                this.vx = 0;
+            if (!this.keys.right && this.accelerationX > 0) {
+                this.accelerationX = 0;
             }
-            super.update(this.vx, this.vy);
-        }
 
+            if (this.keys.up && this.accelerationY > -6) {
+                --this.accelerationY;         
+            }
+            if (!this.keys.up && this.accelerationY < 0) {
+                this.accelerationY = 0; 
+            }
+            if (this.keys.down && this.accelerationY < 6) {
+                ++this.accelerationY;
+            }
+            if (!this.keys.down && this.accelerationY > 0) {
+                this.accelerationY = 0;
+            }
+            super.update(this.accelerationX, this.accelerationY);
+        }
     }
 }
